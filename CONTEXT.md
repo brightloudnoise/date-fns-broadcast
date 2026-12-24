@@ -63,9 +63,10 @@ Planned in [RFC 0002](docs/rfc/0002-temporal-package.md); not implemented yet.
 | Term | Definition | Avoid |
 |------|-----------|-------|
 | **Broadcast Period** | Any one Broadcast Week, Month, Quarter or Year; in `temporal-broadcast`, an immutable `BroadcastWeek`, `BroadcastMonth`, `BroadcastQuarter` or `BroadcastYear` | "range", "interval" |
-| **Period Number** | The ordinal position of a Broadcast Period within its Broadcast Year (`.number`), counted from 1 | "index" |
-| **`firstMonth`** | The `temporal-broadcast` option selecting the Year Start Month, `1`–`12`, default `1` = January; September is `9` | `yearStartMonth`, which is 0-based and belongs to `date-fns-broadcast` |
+| **Period Number** | The ordinal position of a Broadcast Week, Month or Quarter within its Broadcast Year, counted from 1; `.number` on the object, and `weekNumber`, `monthNumber` or `quarterNumber` in number input. For a week or month it depends on the calendar and is not part of the period's identity | "index"; bare `week`, `month` or `quarter` as a key |
+| **`firstMonth`** | The `broadcastCalendar()` option in `temporal-broadcast` selecting the Year Start Month, set once per calendar; `1`–`12`, default `1` = January; September is `9` | `yearStartMonth`, which is 0-based and belongs to `date-fns-broadcast` |
 | **Day Number** | A calendar date as whole days since 1970-01-01, with no time or zone; the only date form the Shared Core uses | "timestamp", "epoch" |
+| **Broadcast Day** | The civil date a moment belongs to once the caller has subtracted their day-start time (often 05:00 or 06:00 local) on the wall clock; a spot at 01:30 on Monday belongs to Sunday. Neither package computes it yet | "calendar day", bare "day" |
 | **Shared Core** | The private package holding the calendar rule on Day Numbers, bundled into both published packages | "common", "utils" |
 
 ## Relationships
