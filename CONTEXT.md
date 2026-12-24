@@ -1,14 +1,14 @@
 # date-fns-broadcast
 
-A date-fns extension library for broadcast calendar arithmetic — week-aligned months, 4-4-5 quarters, and a configurable year-start month.
+A date-fns extension library for broadcast calendar arithmetic — week-aligned months, three-month quarters, and a configurable year-start month.
 
 ## Overview
 
-A broadcast calendar is a week-aligned calendar: every month contains only complete Monday–Sunday weeks, grouped into 13-week quarters that follow a 4-4-5 pattern. A broadcast year therefore holds 52 or 53 whole weeks rather than 365/366 days.
+A broadcast calendar is a week-aligned calendar: every month contains only complete Monday–Sunday weeks, grouped into quarters of three months each. A broadcast year therefore holds 52 or 53 whole weeks rather than 365/366 days.
 
 - **Weeks** run Monday through Sunday.
 - **Months** never split a week; a broadcast month starts on the Monday on/before the 1st of its calendar month and ends on the last Sunday of that calendar month.
-- **Quarters** are 13 weeks, structured 4-4-5 (weeks per month).
+- **Quarters** are three broadcast months, so 12, 13 or 14 weeks. See [docs/broadcast-quarters.md](docs/broadcast-quarters.md).
 - **Years** start near the first of the **Year Start Month** and contain 52 or 53 weeks.
 
 ## Design decisions
@@ -23,7 +23,7 @@ A broadcast calendar is a week-aligned calendar: every month contains only compl
 
 | Term | Definition | Avoid |
 |------|-----------|-------|
-| **Broadcast Calendar** | A week-aligned calendar where months contain only complete Mon–Sun weeks, following the 4-4-5 structure | "broadcast calendar system" |
+| **Broadcast Calendar** | A week-aligned calendar where months contain only complete Mon–Sun weeks, each ending on the last Sunday of its calendar month | "broadcast calendar system" |
 | **Gregorian Calendar** | The standard civil calendar with months of 28–31 days and no week-alignment constraint | "standard/regular calendar" |
 | **Fiscal Calendar** | A 12-month accounting year whose start date is chosen by an organization; may or may not be week-aligned | "accounting calendar" |
 
@@ -46,8 +46,8 @@ A broadcast calendar is a week-aligned calendar: every month contains only compl
 | **Broadcast Week Number** | The ordinal position of a Broadcast Week within its Broadcast Year (1–53) | bare "week number" |
 | **Broadcast Month** | A calendar month expressed as complete Broadcast Weeks only | "broadcast calendar month" |
 | **Broadcast Month Number** | The ordinal position of a Broadcast Month within its Broadcast Year (1–12); month 1 = Year Start Month | bare "month number" |
-| **Broadcast Quarter** | A 13-week block; Q1 = weeks 1–13, Q2 = 14–26, Q3 = 27–39, Q4 = 40–52/53 | bare "quarter" |
-| **4-4-5 Pattern** | The month structure within a quarter: the first two months have 4 weeks each, the third has 5 | "quarter structure" |
+| **Broadcast Quarter** | Three consecutive Broadcast Months, 12, 13 or 14 weeks long; Q1 = months 1–3, Q2 = 4–6, Q3 = 7–9, Q4 = 10–12 | bare "quarter", "13-week quarter" |
+| **4-4-5 Pattern** | A retail calendar scheme that fixes every quarter at 4 + 4 + 5 weeks; the Broadcast Calendar does **not** use it, though many of its quarters happen to match | using it to describe Broadcast Quarters |
 
 ### Configuration
 
@@ -56,10 +56,23 @@ A broadcast calendar is a week-aligned calendar: every month contains only compl
 | **BroadcastOptions** | The options object configuring calendar behaviour; currently carries `yearStartMonth` | bare "options/config" |
 | **`yearStartMonth`** | The `BroadcastOptions` field selecting the Year Start Month (`0`–`11`, default `0` = January) | "start/anchor month" |
 
+### Temporal package
+
+Planned in [RFC 0002](docs/rfc/0002-temporal-package.md); not implemented yet.
+
+| Term | Definition | Avoid |
+|------|-----------|-------|
+| **Broadcast Period** | Any one Broadcast Week, Month, Quarter or Year; in `temporal-broadcast`, an immutable `BroadcastWeek`, `BroadcastMonth`, `BroadcastQuarter` or `BroadcastYear` | "range", "interval" |
+| **Period Number** | The ordinal position of a Broadcast Week, Month or Quarter within its Broadcast Year, counted from 1; `.number` on the object, and `weekNumber`, `monthNumber` or `quarterNumber` in number input. For a week or month it depends on the calendar and is not part of the period's identity | "index"; bare `week`, `month` or `quarter` as a key |
+| **`firstMonth`** | The `broadcastCalendar()` option in `temporal-broadcast` selecting the Year Start Month, set once per calendar; `1`–`12`, default `1` = January; September is `9` | `yearStartMonth`, which is 0-based and belongs to `date-fns-broadcast` |
+| **Day Number** | A calendar date as whole days since 1970-01-01, with no time or zone; the only date form the Shared Core uses | "timestamp", "epoch" |
+| **Broadcast Day** | The civil date a moment belongs to once the caller has subtracted their day-start time (often 05:00 or 06:00 local) on the wall clock; a spot at 01:30 on Monday belongs to Sunday. Neither package computes it yet | "calendar day", bare "day" |
+| **Shared Core** | The private package holding the calendar rule on Day Numbers, bundled into both published packages | "common", "utils" |
+
 ## Relationships
 
 - A Broadcast Year divides into exactly 4 Broadcast Quarters.
-- A Broadcast Quarter divides into exactly 3 Broadcast Months following the 4-4-5 pattern.
+- A Broadcast Quarter divides into exactly 3 Broadcast Months, and holds 12, 13 or 14 Broadcast Weeks.
 - A Broadcast Month contains 4 or 5 Broadcast Weeks.
 - A Broadcast Year contains 52 or 53 Broadcast Weeks; the extra week occurs only in a 53-Week Year.
 - The Broadcast Year Number matches the calendar year of the Anchor Date, not the year the broadcast year ends.
@@ -67,3 +80,4 @@ A broadcast calendar is a week-aligned calendar: every month contains only compl
 ## Terminology cautions
 
 - **"year"** and **"month"** are overloaded: a date-fns calendar year/month vs. a Broadcast Year/Month. Always qualify — *calendar year* vs *broadcast year*, *calendar month* vs *broadcast month*.
+- **Month numbers have two bases.** `yearStartMonth: 8` and `firstMonth: 9` both mean September. A bare number is ambiguous, so name the option or the month.
