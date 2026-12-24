@@ -2,5 +2,9 @@
   "$schema": "https://unpkg.com/@changesets/config@latest/schema.json",
   "baseBranch": "main",
   "access": "public",
-  "format": false
+  "format": false,
+  "privatePackages": {
+    "version": false,
+    "tag": false
+  }
 }

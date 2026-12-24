@@ -58,7 +58,7 @@ A broadcast calendar is a week-aligned calendar: every month contains only compl
 
 ### Temporal package
 
-Planned in [RFC 0002](docs/rfc/0002-temporal-package.md); not implemented yet.
+Planned in [RFC 0002](docs/rfc/0002-temporal-package.md). The Shared Core and Day Numbers are in use by `date-fns-broadcast`; `temporal-broadcast` is not implemented yet.
 
 | Term | Definition | Avoid |
 |------|-----------|-------|
@@ -67,7 +67,7 @@ Planned in [RFC 0002](docs/rfc/0002-temporal-package.md); not implemented yet.
 | **`firstMonth`** | The `broadcastCalendar()` option in `temporal-broadcast` selecting the Year Start Month, set once per calendar; `1`–`12`, default `1` = January; September is `9` | `yearStartMonth`, which is 0-based and belongs to `date-fns-broadcast` |
 | **Day Number** | A calendar date as whole days since 1970-01-01, with no time or zone; the only date form the Shared Core uses | "timestamp", "epoch" |
 | **Broadcast Day** | The civil date a moment belongs to once the caller has subtracted their day-start time (often 05:00 or 06:00 local) on the wall clock; a spot at 01:30 on Monday belongs to Sunday. Neither package computes it yet | "calendar day", bare "day" |
-| **Shared Core** | The private package holding the calendar rule on Day Numbers, bundled into both published packages | "common", "utils" |
+| **Shared Core** | The private package holding the calendar rule on Day Numbers (`broadcast-calendar-core`, in `packages/core`), bundled into each published package | "common", "utils" |
 
 ## Relationships
 

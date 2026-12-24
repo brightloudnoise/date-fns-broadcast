@@ -91,6 +91,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
 
+      # The shared core is private. A build that left an import of it in place
+      # would publish a package nobody can install.
+      - name: Confirm the shared core is bundled, not imported
+        run: |
+          if grep -l broadcast-calendar-core packages/*/dist/*.js packages/*/dist/*.d.ts; then
+            echo "::error::a built file still refers to the private core"
+            exit 1
+          fi
+
   typecheck:
     name: Typecheck
     runs-on: ubuntu-latest
@@ -164,10 +173,29 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+  changesets:
+    name: Changesets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The check compares against the base branch, so it needs history.
+          fetch-depth: 0
+
+      # On a push to main there is no pull request to check, and the job
+      # passes with nothing to do: `ci` needs every job to succeed, and a
+      # skipped job is not a success.
+      - name: Require a changeset when the shared core changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: bash scripts/require-core-changeset.sh "origin/$BASE_REF"
+
   ci:
     name: ci
     runs-on: ubuntu-latest
-    needs: [test, build, typecheck, lint, floor]
+    needs: [test, build, typecheck, lint, floor, changesets]
 
     # The one check the main ruleset requires. The matrix makes a check per
     # leg, and requiring each by name breaks on every rename or new leg; this
