@@ -2,10 +2,10 @@
 # Refuses a release unless CI's `ci` check passed on the exact commit being
 # released.
 #
-# release-it runs locally and pushes the release commit straight to main,
-# through the ruleset's admin bypass. So the ruleset stops nothing here, and
-# without this a release could ship a commit CI never saw, or saw fail. `ci` is
-# the aggregate job, so passing it means every timezone and Node leg passed.
+# scripts/release.sh publishes from a maintainer's machine, where the main
+# ruleset stops nothing: an admin can bypass it. Without this a release could
+# ship a commit CI never saw, or saw fail. `ci` is the aggregate job, so passing
+# it means every timezone and Node leg passed.
 set -euo pipefail
 
 sha=$(git rev-parse HEAD)

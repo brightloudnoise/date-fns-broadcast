@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 export default [
   // Generated output. Flat config does not read .gitignore, so a local
   // `coverage/` or `dist/` would otherwise be linted.
-  {ignores: ["coverage/", "dist/"]},
+  {ignores: ["**/coverage/", "**/dist/"]},
   {files: ["**/*.{js,mjs,cjs,ts}"]},
   {languageOptions: { globals: globals.browser }},
   pluginJs.configs.recommended,

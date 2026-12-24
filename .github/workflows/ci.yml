@@ -33,7 +33,7 @@ jobs:
     #   Australia/Sydney  east of UTC, and southern-hemisphere DST, so it
     #                     disagrees with the other two in both directions
     #
-    # src/_zonePreservation.test.ts runs its data in both Sydney and Toronto,
+    # _zonePreservation.test.ts runs its data in both Sydney and Toronto,
     # so every leg has a data zone to disagree with. Node 22 runs alongside 24
     # because it is still a maintained LTS, and TZDate resolves zones through
     # the Intl data that ships with Node. All six legs were measured passing
@@ -145,7 +145,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm add -D date-fns@4.0.0
+      - run: pnpm --filter date-fns-broadcast add -D date-fns@4.0.0
 
       # `pnpm add` exiting zero is not proof of what resolved. If it quietly
       # kept the locked version this job would test that and pass.
@@ -153,7 +153,7 @@ jobs:
         run: |
           node -e '
             const { version } = JSON.parse(
-              require("fs").readFileSync("node_modules/date-fns/package.json", "utf8"),
+              require("fs").readFileSync("packages/date-fns-broadcast/node_modules/date-fns/package.json", "utf8"),
             );
             if (version !== "4.0.0") {
               console.error(`expected date-fns 4.0.0, got ${version}`);
